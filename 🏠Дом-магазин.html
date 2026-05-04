@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>Дом-Магазин</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #F3EBD8;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      padding: 12px 6px 40px;
+      color: #1E1E2A;
+      line-height: 1.3;
+    }
+    .container { max-width: 100%; display: flex; gap: 8px; }
+    
+    .month-panel {
+      width: 60px; min-width: 60px; background: #FFFFFF; border-radius: 20px;
+      padding: 8px 4px; display: flex; flex-direction: column; gap: 2px;
+      position: sticky; top: 8px; height: fit-content;
+      border: 2px solid #D8C1ED;
+    }
+    .year-nav { display: flex; align-items: center; justify-content: center; gap: 2px; margin-bottom: 4px; }
+    .year-nav button { background: none; border: none; color: #C779AD; font-size: 0.8rem; cursor: pointer; padding: 2px 4px; }
+    .year-nav span { font-size: 0.7rem; font-weight: 700; color: #1E1E2A; }
+    .month-btn {
+      background: transparent; color: #1E1E2A; border: none; padding: 6px 4px;
+      border-radius: 12px; cursor: pointer; font-size: 0.7rem; font-weight: 600; text-align: center;
+    }
+    .month-btn.active { background: #C779AD; color: #FFFFFF; }
+    
+    .main-content { flex: 1; min-width: 0; }
+    
+    .section {
+      background: #FFFFFF; border-radius: 20px; padding: 12px; margin: 10px 0;
+      border: 2px solid #D8C1ED;
+    }
+    .section-title {
+      font-weight: 700; font-size: 1.1rem; color: #1E1E2A; margin-bottom: 8px;
+      border-bottom: 2px solid #C779AD; padding-bottom: 5px;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .room-badge {
+      background: #C779AD; color: #FFFFFF; padding: 3px 10px; border-radius: 20px;
+      font-size: 0.85rem; font-weight: 600;
+    }
+    
+    .consultant-block {
+      background: #FDF9FC; border-radius: 16px; padding: 10px; margin: 10px 0;
+      border: 2px solid #D8C1ED;
+    }
+    .consultant-header {
+      font-weight: 700; color: #1E1E2A; margin-bottom: 6px;
+      font-size: 0.85rem; display: flex; align-items: center; gap: 6px;
+    }
+    
+    .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid #D8C1ED; margin-top: 6px; }
+    table { border-collapse: collapse; font-size: 0.5rem; width: 100%; min-width: 750px; }
+    th { background: #C779AD; color: #FFFFFF; padding: 4px 1px; font-weight: 600; text-align: center; white-space: nowrap; }
+    td { padding: 3px 1px; border-bottom: 1px solid #D8C1ED; text-align: center; }
+    td input, td select { width: 52px; padding: 2px; text-align: center; border: 1px solid #D8C1ED; border-radius: 4px; font-size: 0.5rem; max-width: none; background: #fff; }
+    td input[type="checkbox"] { width: 15px; height: 15px; accent-color: #C779AD; }
+    td input.name { width: 70px; }
+    td input.wide { width: 80px; }
+    td select { width: 65px; }
+    td .vp-total { font-weight: 700; color: #5E9001; font-size: 0.55rem; }
+    td .empty-cell { background: #F9F5FA; }
+    
+    .btn {
+      display: inline-block; padding: 6px 10px; border-radius: 20px; font-weight: 600;
+      font-size: 0.65rem; cursor: pointer; border: none; margin: 2px;
+    }
+    .btn-add { background: #C779AD; color: #FFFFFF; }
+    .btn-del { background: #D8C1ED; color: #1E1E2A; padding: 1px 6px; font-size: 0.55rem; }
+    .btn-move { background: #5E9001; color: #FFFFFF; padding: 1px 6px; font-size: 0.55rem; }
+    
+    .grand-section { background: #FFFFFF; border-radius: 20px; padding: 14px; margin: 10px 0; border: 2px solid #D8C1ED; }
+    .grand-section .section-title { color: #1E1E2A; border-bottom-color: #C779AD; }
+    .footer { text-align: center; margin-top: 14px; color: #C779AD; font-weight: 600; font-size: 0.85rem; }
+    
+    textarea { width: 100%; padding: 8px; border: 1px solid #D8C1ED; border-radius: 12px; font-size: 0.75rem; font-family: inherit; resize: vertical; min-height: 60px; background: #fff; margin-top: 8px; }
+    
+    .client-subtotal { font-size: 0.6rem; color: #5E9001; font-weight: 600; margin-top: 4px; }
+    
+    @media (max-width: 400px) {
+      .month-panel { width: 44px; min-width: 44px; }
+      .month-btn { font-size: 0.55rem; padding: 3px 1px; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="month-panel" id="monthPanel">
+    <div class="year-nav">
+      <button onclick="prevYear()">◄</button>
+      <span id="yearLabel">2026</span>
+      <button onclick="nextYear()">►</button>
+    </div>
+  </div>
+  
+  <div class="main-content">
+    <h1 style="font-size:1.6rem;text-align:center;color:#1E1E2A;">🏠 ДОМ-МАГАЗИН</h1>
+    <div class="subhead" style="color:#1E1E2A;text-align:center;font-size:0.8rem;margin-bottom:8px;">  <span id="currentMonthLabel"></span> · <span id="currentYearLabel"></span></div>
+
+    <div class="section">
+      <div class="section-title"><span class="room-badge">A</span> НОВЫЕ КЛИЕНТЫ</div>
+      <div class="table-wrap" id="roomATable"></div>
+      <button class="btn btn-add" onclick="addRow('A')">➕ Добавить</button>
+      <div id="roomATotal" style="margin-top:4px;font-size:0.7rem;color:#1E1E2A;font-weight:600;"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-title"><span class="room-badge">B</span> ПОВТОРНЫЕ ПРОДАЖИ</div>
+      <div class="table-wrap" id="roomBTable"></div>
+      <button class="btn btn-add" onclick="addRow('B')">➕ Добавить</button>
+      <div id="roomBTotal" style="margin-top:4px;font-size:0.7rem;color:#1E1E2A;font-weight:600;"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-title"><span class="room-badge">C</span> НОВЫЕ ПК</div>
+      <div class="table-wrap" id="roomCTable"></div>
+      <button class="btn btn-add" onclick="addRow('C')">➕ Добавить</button>
+      <div id="roomCTotal" style="margin-top:4px;font-size:0.7rem;color:#1E1E2A;font-weight:600;"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-title"><span class="room-badge">D</span> ПОСТОЯННЫЕ КЛИЕНТЫ</div>
+      <div class="table-wrap" id="roomDTable"></div>
+      <button class="btn btn-add" onclick="addRow('D')">➕ Добавить</button>
+      <div id="roomDTotal" style="margin-top:4px;font-size:0.7rem;color:#1E1E2A;font-weight:600;"></div>
+    </div>
+
+    <!-- КОМНАТА E -->
+    <div class="section">
+      <div class="section-title"><span class="room-badge">E</span> КОНСУЛЬТАНТЫ</div>
+      <div id="roomEContainer"></div>
+      <button class="btn btn-add" onclick="addConsultant()" style="margin-top:8px;">➕ Добавить консультанта</button>
+      <div id="roomETotal" style="margin-top:8px;font-size:0.7rem;color:#1E1E2A;font-weight:600;"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">🏛️ ФУНДАМЕНТ</div>
+      <div class="table-wrap" id="foundationTable"></div>
+      <div id="foundationTotal" style="margin-top:4px;font-size:0.7rem;color:#1E1E2A;font-weight:600;"></div>
+      <textarea id="foundationNotes" placeholder="Выводы / заметки по дому-магазину за месяц..."></textarea>
+    </div>
+
+    <div class="grand-section">
+      <div class="section-title">📊 ОБЩИЙ ИТОГ (A+B+C+D+E)</div>
+      <div id="grandTotal" style="font-size:0.85rem;font-weight:700;color:#1E1E2A;line-height:1.5;"></div>
+    </div>
+
+    <div class="footer">Разбогатей 🚀</div>
+  </div>
+</div>
+
+<script>
+  (function(){
+    const STORAGE_KEY = 'dom_magazin_final_colors';
+    const months = ['Янв','Фев','Мар','Апр','Май','Июн','Июл','Авг','Сен','Окт','Ноя','Дек'];
+    let currentMonth = new Date().getMonth();
+    let currentYear = 2026;
+    let allData = {};
+    
+    const sources = ['','Рекомендация','Соц.сети','Личный контакт','Опрос','Знакомство'];
+    const formats = ['','Клуб ЗОЖ','Группа поддержки','Домашний клиент'];
+    const discounts = ['','15%','25%','35%','42%'];
+    
+    const copyKeys = [0, 2, 3]; // откуда, город, ФИО
+    
+    const allowedMoves = {
+      'A': ['B','C','D','E'], 'B': ['C','D','E'], 'C': ['D','E'], 'D': ['E'], 'E': []
+    };
+    
+    const roomCols = { A: 15, B: 15, C: 17, D: 17 };
+    
+    function getStorageKey() { return STORAGE_KEY + '_' + currentYear; }
+    
+    function initData() {
+      const key = getStorageKey();
+      const s = localStorage.getItem(key);
+      if(s) { try { allData = JSON.parse(s); } catch(e){} }
+      for(let m=0; m<12; m++) {
+        if(!allData[m]) allData[m] = { A:[], B:[], C:[], D:[], E:[], F:[], notes:'' };
+        if(!allData[m].E) allData[m].E = [];
+        if(allData[m].F.length < 4) {
+          allData[m].F = [
+            ['Заказ на дом (СКЛАД)','','','',''],
+            ['Подарки и промо','','','',''],
+            ['Себе','','','',''],
+            ['В семью','','','','']
+          ];
+        }
+      }
+      document.getElementById('foundationNotes').value = allData[currentMonth]?.notes || '';
+    }
+    
+    function save() {
+      allData[currentMonth].notes = document.getElementById('foundationNotes')?.value || '';
+      localStorage.setItem(getStorageKey(), JSON.stringify(allData));
+      updateTotals();
+    }
+    
+    function renderMonthPanel() {
+      const panel = document.getElementById('monthPanel');
+      document.getElementById('yearLabel').textContent = currentYear;
+      document.getElementById('currentYearLabel').textContent = currentYear;
+      let html = '';
+      months.forEach((m, i) => {
+        html += `<button class="month-btn ${i===currentMonth?'active':''}" onclick="switchMonth(${i})">${m}</button>`;
+      });
+      panel.innerHTML = document.getElementById('monthPanel').querySelector('.year-nav').outerHTML + html;
+      document.getElementById('currentMonthLabel').textContent = months[currentMonth];
+    }
+    
+    window.prevYear = function() {
+      allData[currentMonth].notes = document.getElementById('foundationNotes')?.value || '';
+      localStorage.setItem(getStorageKey(), JSON.stringify(allData));
+      currentYear--; allData = {}; initData(); renderMonthPanel(); renderAll();
+    };
+    window.nextYear = function() {
+      allData[currentMonth].notes = document.getElementById('foundationNotes')?.value || '';
+      localStorage.setItem(getStorageKey(), JSON.stringify(allData));
+      currentYear++; allData = {}; initData(); renderMonthPanel(); renderAll();
+    };
+    window.switchMonth = function(m) {
+      allData[currentMonth].notes = document.getElementById('foundationNotes')?.value || '';
+      currentMonth = m;
+      document.getElementById('foundationNotes').value = allData[currentMonth]?.notes || '';
+      renderMonthPanel(); renderAll();
+    };
+    
+    function getData() { return allData[currentMonth]; }
+    function getNextMonth() { return (currentMonth + 1) % 12; }
+    
+    function renderTable(room) {
+      const div = document.getElementById('room'+room+'Table');
+      if(!div) return;
+      const rows = getData()[room];
+      let headers = [];
+      if(room === 'A' || room === 'B') {
+        headers = ['№','Откуда','Формат','Город','ФИО','🏃Мар','⚖️Пох/Надо','👥Привёл','VP план','VP факт','Сумма','Себест','Доход','Скидка','Комм'];
+      } else if(room === 'C' || room === 'D') {
+        headers = ['№','Откуда','Формат','Город','ФИО','🏃Мар','⚖️Пох/Надо','👥Привёл','VP план','VP общий','VP факт','Сумма','Себест','Доход','Скидка','Комм'];
+      }
+      
+      let html = `<table><thead><tr>${headers.map(h => `<th>${h}</th>`).join('')}<th></th><th></th></tr></thead><tbody>`;
+      
+      rows.forEach((row, i) => {
+        html += `<tr><td>${i+1}</td>`;
+        html += `<td><select data-room="${room}" data-row="${i}" data-col="0">${sources.map(s => `<option value="${s}" ${row[0]===s?'selected':''}>${s||'—'}</option>`).join('')}</select></td>`;
+        html += `<td><select data-room="${room}" data-row="${i}" data-col="1">${formats.map(f => `<option value="${f}" ${row[1]===f?'selected':''}>${f||'—'}</option>`).join('')}</select></td>`;
+        html += `<td><input type="text" value="${row[2]||''}" data-room="${room}" data-row="${i}" data-col="2"></td>`;
+        html += `<td><input type="text" class="name" value="${row[3]||''}" data-room="${room}" data-row="${i}" data-col="3"></td>`;
+        html += `<td><input type="checkbox" ${row[4]==='✅'?'checked':''} data-room="${room}" data-row="${i}" data-col="4"></td>`;
+        html += `<td><input type="text" value="${row[5]||''}" data-room="${room}" data-row="${i}" data-col="5" style="width:50px;" placeholder="8/20"></td>`;
+        html += `<td><input type="number" value="${row[6]||''}" data-room="${room}" data-row="${i}" data-col="6" style="width:40px;"></td>`;
+        
+        if(room === 'C' || room === 'D') {
+          html += `<td><input type="number" step="any" value="${row[7]||''}" data-room="${room}" data-row="${i}" data-col="7"></td>`;
+          const vpId = parseFloat(row[8])||0, vpSklad = parseFloat(row[9])||0;
+          html += `<td><span class="vp-total">${vpId + vpSklad}</span></td>`;
+          html += `<td><input type="number" step="any" value="${row[10]||''}" data-room="${room}" data-row="${i}" data-col="10"></td>`;
+          html += `<td><input type="number" step="any" value="${row[11]||''}" data-room="${room}" data-row="${i}" data-col="11"></td>`;
+          html += `<td><input type="number" step="any" value="${row[12]||''}" data-room="${room}" data-row="${i}" data-col="12"></td>`;
+          html += `<td><input type="number" step="any" value="${row[13]||''}" data-room="${room}" data-row="${i}" data-col="13"></td>`;
+          html += `<td><select data-room="${room}" data-row="${i}" data-col="14">${discounts.map(d => `<option value="${d}" ${row[14]===d?'selected':''}>${d||'—'}</option>`).join('')}</select></td>`;
+          html += `<td><input type="text" class="wide" value="${row[15]||''}" data-room="${room}" data-row="${i}" data-col="15"></td>`;
+        } else {
+          html += `<td><input type="number" step="any" value="${row[7]||''}" data-room="${room}" data-row="${i}" data-col="7"></td>`;
+          html += `<td><input type="number" step="any" value="${row[8]||''}" data-room="${room}" data-row="${i}" data-col="8"></td>`;
+          html += `<td><input type="number" step="any" value="${row[9]||''}" data-room="${room}" data-row="${i}" data-col="9"></td>`;
+          html += `<td><input type="number" step="any" value="${row[10]||''}" data-room="${room}" data-row="${i}" data-col="10"></td>`;
+          html += `<td><input type="number" step="any" value="${row[11]||''}" data-room="${room}" data-row="${i}" data-col="11"></td>`;
+          html += `<td><select data-room="${room}" data-row="${i}" data-col="12">${discounts.map(d => `<option value="${d}" ${row[12]===d?'selected':''}>${d||'—'}</option>`).join('')}</select></td>`;
+          html += `<td><input type="text" class="wide" value="${row[13]||''}" data-room="${room}" data-row="${i}" data-col="13"></td>`;
+        }
+        
+        html += `<td><button class="btn btn-del" onclick="delRow('${room}', ${i})">✕</button></td>`;
+        html += `<td>`;
+        const moves = allowedMoves[room] || [];
+        moves.forEach(to => html += `<button class="btn btn-move" onclick="copyToNextMonth('${room}','${to}',${i})">→${to}</button> `);
+        html += `</td></tr>`;
+      });
+      
+      html += `</tbody></table>`;
+      div.innerHTML = html;
+    }
+    
+    function renderRoomE() {
+      const container = document.getElementById('roomEContainer');
+      const consultants = getData().E;
+      let html = '';
+      
+      consultants.forEach((cons, ci) => {
+        const clients = cons.clients || [];
+        const cVP = parseFloat(cons[8])||0;
+        const clientsVP = clients.reduce((sum, cl) => sum + (parseFloat(cl[6])||0), 0);
+        const totalVP = cVP + clientsVP;
+        
+        html += `<div class="consultant-block">`;
+        html += `<div class="consultant-header">👤 Консультант <button class="btn btn-del" onclick="delConsultant(${ci})" style="margin-left:auto;">✕</button></div>`;
+        html += `<div class="table-wrap"><table><thead><tr>
+          <th>Откуда</th><th>Формат</th><th>Город</th><th>ФИО</th><th>🏃Мар</th><th>⚖️Пох/Надо</th>
+          <th>VP план</th><th>VP общий</th><th>VP факт</th><th>Комм</th><th></th></tr></thead><tbody>`;
+        
+        // Консультант
+        html += `<tr style="background:#FDF0F5;">`;
+        html += `<td><select data-room="E" data-cons="${ci}" data-row="-1" data-col="0">${sources.map(s => `<option value="${s}" ${cons[0]===s?'selected':''}>${s||'—'}</option>`).join('')}</select></td>`;
+        html += `<td><select data-room="E" data-cons="${ci}" data-row="-1" data-col="1">${formats.map(f => `<option value="${f}" ${cons[1]===f?'selected':''}>${f||'—'}</option>`).join('')}</select></td>`;
+        html += `<td><input type="text" value="${cons[2]||''}" data-room="E" data-cons="${ci}" data-row="-1" data-col="2"></td>`;
+        html += `<td><input type="text" class="name" value="${cons[3]||''}" data-room="E" data-cons="${ci}" data-row="-1" data-col="3"></td>`;
+        html += `<td><input type="checkbox" ${cons[4]==='✅'?'checked':''} data-room="E" data-cons="${ci}" data-row="-1" data-col="4"></td>`;
+        html += `<td><input type="text" value="${cons[5]||''}" data-room="E" data-cons="${ci}" data-row="-1" data-col="5" style="width:50px;" placeholder="8/20"></td>`;
+        html += `<td><input type="number" step="any" value="${cons[6]||''}" data-room="E" data-cons="${ci}" data-row="-1" data-col="6"></td>`;
+        html += `<td><span class="vp-total" id="consVPtotal${ci}">${totalVP}</span></td>`;
+        html += `<td><input type="number" step="any" value="${cons[8]||''}" data-room="E" data-cons="${ci}" data-row="-1" data-col="8"></td>`;
+        html += `<td><input type="text" class="wide" value="${cons[9]||''}" data-room="E" data-cons="${ci}" data-row="-1" data-col="9"></td>`;
+        html += `<td></td></tr>`;
+        
+        // Клиенты
+        clients.forEach((cl, cli) => {
+          html += `<tr>`;
+          html += `<td><select data-room="E" data-cons="${ci}" data-client="${cli}" data-col="0">${sources.map(s => `<option value="${s}" ${cl[0]===s?'selected':''}>${s||'—'}</option>`).join('')}</select></td>`;
+          html += `<td><select data-room="E" data-cons="${ci}" data-client="${cli}" data-col="1">${formats.map(f => `<option value="${f}" ${cl[1]===f?'selected':''}>${f||'—'}</option>`).join('')}</select></td>`;
+          html += `<td><input type="text" value="${cl[2]||''}" data-room="E" data-cons="${ci}" data-client="${cli}" data-col="2"></td>`;
+          html += `<td><input type="text" class="name" value="${cl[3]||''}" data-room="E" data-cons="${ci}" data-client="${cli}" data-col="3"></td>`;
+          html += `<td><input type="checkbox" ${cl[4]==='✅'?'checked':''} data-room="E" data-cons="${ci}" data-client="${cli}" data-col="4"></td>`;
+          html += `<td><input type="text" value="${cl[5]||''}" data-room="E" data-cons="${ci}" data-client="${cli}" data-col="5" style="width:50px;" placeholder="8/20"></td>`;
+          html += `<td class="empty-cell"></td><td class="empty-cell"></td>`;
+          html += `<td><input type="number" step="any" value="${cl[6]||''}" data-room="E" data-cons="${ci}" data-client="${cli}" data-col="6"></td>`;
+          html += `<td><input type="text" class="wide" value="${cl[7]||''}" data-room="E" data-cons="${ci}" data-client="${cli}" data-col="7"></td>`;
+          html += `<td><button class="btn btn-del" onclick="delClient(${ci}, ${cli})">✕</button></td>`;
+          html += `</tr>`;
+        });
+        
+        html += `</tbody></table></div>`;
+        html += `<button class="btn btn-add" onclick="addClient(${ci})" style="margin-top:4px;">➕ Добавить клиента</button>`;
+        html += `<div class="client-subtotal" id="clientSubtotal${ci}">Итого по клиентам VP факт: ${clientsVP}</div>`;
+        html += `</div>`;
+      });
+      
+      container.innerHTML = html;
+    }
+    
+    function renderFoundation() {
+      const div = document.getElementById('foundationTable');
+      const rows = getData().F;
+      let html = `<table><thead><tr><th>Категория</th><th>VP план</th><th>VP факт</th><th>Сумма план</th><th>Сумма факт</th></tr></thead><tbody>`;
+      rows.forEach((row, i) => {
+        html += `<tr><td><input type="text" style="width:140px;" value="${row[0]||''}" data-room="F" data-row="${i}" data-col="0"></td>`;
+        for(let j=1; j<=4; j++) html += `<td><input type="number" step="any" value="${row[j]||''}" data-room="F" data-row="${i}" data-col="${j}"></td>`;
+        html += `</tr>`;
+      });
+      html += `</tbody></table>`;
+      div.innerHTML = html;
+    }
+    
+    function updateTotals() {
+      const d = getData();
+      
+      ['A','B'].forEach(room => {
+        let vpPlan=0, vpFact=0, sum=0, cost=0, income=0;
+        d[room].forEach(row => {
+          vpPlan += parseFloat(row[7])||0; vpFact += parseFloat(row[8])||0;
+          sum += parseFloat(row[9])||0; cost += parseFloat(row[10])||0; income += parseFloat(row[11])||0;
+        });
+        document.getElementById('room'+room+'Total').innerHTML = 
+          `VP план: ${vpPlan} | VP факт: ${vpFact} | Сумма: ${sum.toLocaleString()} ₽ | Себест: ${cost.toLocaleString()} ₽ | Доход: ${income.toLocaleString()} ₽ | Клиентов: ${d[room].length}`;
+      });
+      
+      ['C','D'].forEach(room => {
+        let vpPlan=0, vpFact=0, sum=0, cost=0, income=0;
+        d[room].forEach(row => {
+          vpPlan += parseFloat(row[7])||0; vpFact += parseFloat(row[10])||0;
+          sum += parseFloat(row[11])||0; cost += parseFloat(row[12])||0; income += parseFloat(row[13])||0;
+        });
+        document.getElementById('room'+room+'Total').innerHTML = 
+          `VP план: ${vpPlan} | VP факт: ${vpFact} | Сумма: ${sum.toLocaleString()} ₽ | Себест: ${cost.toLocaleString()} ₽ | Доход: ${income.toLocaleString()} ₽ | Клиентов: ${d[room].length}`;
+      });
+      
+      let eVpPlan=0, eVpFact=0;
+      d['E'].forEach(cons => {
+        eVpPlan += parseFloat(cons[6])||0;
+        eVpFact += parseFloat(cons[8])||0;
+        (cons.clients||[]).forEach(cl => { eVpFact += parseFloat(cl[6])||0; });
+      });
+      document.getElementById('roomETotal').innerHTML = 
+        `VP план: ${eVpPlan} | VP факт: ${eVpFact} | Консультантов: ${d['E'].length}`;
+      
+      // Обновить VP общий у каждого консультанта
+      d['E'].forEach((cons, ci) => {
+        const cVP = parseFloat(cons[8])||0;
+        const clientsVP = (cons.clients||[]).reduce((sum, cl) => sum + (parseFloat(cl[6])||0), 0);
+        const totalEl = document.getElementById('consVPtotal'+ci);
+        const subtotalEl = document.getElementById('clientSubtotal'+ci);
+        if(totalEl) totalEl.textContent = cVP + clientsVP;
+        if(subtotalEl) subtotalEl.textContent = 'Итого по клиентам VP факт: ' + clientsVP;
+      });
+      
+      let fVpPlan=0, fVpFact=0, fSumPlan=0, fSumFact=0;
+      d.F.forEach(r => { fVpPlan+=parseFloat(r[1])||0; fVpFact+=parseFloat(r[2])||0; fSumPlan+=parseFloat(r[3])||0; fSumFact+=parseFloat(r[4])||0; });
+      document.getElementById('foundationTotal').innerHTML = 
+        `VP план: ${fVpPlan} | VP факт: ${fVpFact} | Сумма план: ${fSumPlan.toLocaleString()} ₽ | Сумма факт: ${fSumFact.toLocaleString()} ₽`;
+      
+      let tVpPlan=0, tVpFact=0, tSum=0, tInc=0;
+      ['A','B'].forEach(room => d[room].forEach(row => {
+        tVpPlan+=parseFloat(row[7])||0; tVpFact+=parseFloat(row[8])||0; tSum+=parseFloat(row[9])||0; tInc+=parseFloat(row[11])||0;
+      }));
+      ['C','D'].forEach(room => d[room].forEach(row => {
+        tVpPlan+=parseFloat(row[7])||0; tVpFact+=parseFloat(row[10])||0; tSum+=parseFloat(row[11])||0; tInc+=parseFloat(row[13])||0;
+      }));
+      d['E'].forEach(cons => {
+        tVpPlan += parseFloat(cons[6])||0;
+        tVpFact += parseFloat(cons[8])||0;
+        (cons.clients||[]).forEach(cl => { tVpFact += parseFloat(cl[6])||0; });
+      });
+      
+      document.getElementById('grandTotal').innerHTML = 
+        `🏠 ВСЕГО (${months[currentMonth]} ${currentYear}):<br>VP план: ${tVpPlan} | VP факт: ${tVpFact}<br>Сумма продаж: ${tSum.toLocaleString()} ₽<br>Доход: ${tInc.toLocaleString()} ₽`;
+    }
+    
+    function renderAll() {
+      ['A','B','C','D'].forEach(r => renderTable(r));
+      renderRoomE();
+      renderFoundation();
+      updateTotals();
+      bindEvents();
+    }
+    
+    window.addConsultant = function() {
+      getData().E.push(['','','','','','','','','','']);
+      getData().E[getData().E.length-1].clients = [];
+      save(); renderAll();
+    };
+    window.delConsultant = function(ci) { getData().E.splice(ci, 1); save(); renderAll(); };
+    window.addClient = function(ci) {
+      if(!getData().E[ci].clients) getData().E[ci].clients = [];
+      getData().E[ci].clients.push(['','','','','','','','']);
+      save(); renderAll();
+    };
+    window.delClient = function(ci, cli) { getData().E[ci].clients.splice(cli, 1); save(); renderAll(); };
+    
+    window.addRow = function(room) { getData()[room].push(Array(roomCols[room]).fill('')); save(); renderAll(); };
+    window.delRow = function(room, i) { getData()[room].splice(i, 1); save(); renderAll(); };
+    
+    window.copyToNextMonth = function(from, to, i) {
+      const nextMonth = getNextMonth();
+      const row = getData()[from][i];
+      const newRow = Array(roomCols[to] || 10).fill('');
+      copyKeys.forEach(key => { if(row[key] !== undefined && key < newRow.length) newRow[key] = row[key]; });
+      allData[nextMonth][to].push(newRow);
+      currentMonth = nextMonth;
+      document.getElementById('foundationNotes').value = allData[currentMonth]?.notes || '';
+      renderMonthPanel(); save(); renderAll();
+    };
+    
+    function bindEvents() {
+      document.querySelectorAll('input[data-room], select[data-room]').forEach(el => {
+        el.addEventListener(el.tagName==='SELECT'?'change':'input', (e) => {
+          const room = e.target.dataset.room;
+          if(room === 'E') {
+            const ci = parseInt(e.target.dataset.cons);
+            const cli = e.target.dataset.client;
+            const col = parseInt(e.target.dataset.col);
+            if(cli !== undefined && getData().E[ci]?.clients[cli] !== undefined) {
+              if(e.target.type === 'checkbox') getData().E[ci].clients[cli][col] = e.target.checked ? '✅' : '';
+              else getData().E[ci].clients[cli][col] = e.target.value;
+            } else if(ci !== undefined && getData().E[ci] !== undefined) {
+              if(e.target.type === 'checkbox') getData().E[ci][col] = e.target.checked ? '✅' : '';
+              else getData().E[ci][col] = e.target.value;
+            }
+          } else {
+            const row = parseInt(e.target.dataset.row), col = parseInt(e.target.dataset.col);
+            if(getData()[room] && getData()[room][row] !== undefined) {
+              if(e.target.type === 'checkbox') getData()[room][row][col] = e.target.checked ? '✅' : '';
+              else getData()[room][row][col] = e.target.value;
+            }
+          }
+          save();
+        });
+      });
+      document.getElementById('foundationNotes')?.addEventListener('input', save);
+    }
+    
+    initData();
+    renderMonthPanel();
+    renderAll();
+  })();
+</script>
+</body>
+</html>
